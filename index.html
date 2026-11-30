@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Checker — Demo</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #222;
+    }
+    h1 { font-size: 1.4rem; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 16px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #2d6cdf;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #1f56b8; }
+    #result {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+      min-height: 1.4em;
+      background: #f4f4f4;
+    }
+    .ok       { background: #e6f4ea; color: #1e6b32; }
+    .partial  { background: #fff4e5; color: #8a5a00; }
+    .empty    { background: #fdecea; color: #8a1f1f; }
+    .error    { background: #fdecea; color: #8a1f1f; }
+    .hint     { font-size: 0.85rem; color: #666; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Inventory Checker</h1>
+
+  <label for="item">Item name</label>
+  <input id="item" type="text" placeholder="e.g. Widget A" />
+
+  <label for="qty">Requested quantity</label>
+  <input id="qty" type="number" step="1" placeholder="e.g. 10" />
+
+  <button id="checkBtn">Check Stock</button>
+
+  <div id="result" aria-live="polite"></div>
+
+  <p class="hint">
+    Sample items: Widget A (50), Gadget B (12), Gizmo C (0), Doohickey D (3)
+  </p>
+
+  <script src="inventory.js"></script>
+  <script>
+    // LAYER 3: OUTPUT / UI — no business logic here
+    const itemInput = document.getElementById("item");
+    const qtyInput  = document.getElementById("qty");
+    const resultDiv = document.getElementById("result");
+
+    function render(message, cssClass) {
+      resultDiv.className = cssClass;
+      // Use textContent (NOT innerHTML) to prevent XSS
+      resultDiv.textContent = message;
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const item = itemInput.value;
+      const qty  = qtyInput.value;
+
+      // 1) Validate
+      const v = window.Inventory.validateInput(item, qty);
+      if (!v.ok) {
+        render("⚠ " + v.error, "error");
+        return;
+      }
+
+      // 2) Core logic
+      const r = window.Inventory.checkStock(v.item, v.qty, window.Inventory.STOCK_TABLE);
+
+      // 3) Render
+      if (r.status === "not-found") {
+        render(`⚠ Item "${v.item}" was not found.`, "error");
+      } else if (r.status === "out-of-stock") {
+        render(`✖ ${v.item} is Out of Stock.`, "empty");
+      } else if (r.status === "available") {
+        render(`✔ Available — ${r.remaining} remaining.`, "ok");
+      } else if (r.status === "partial") {
+        render(`◐ Partial — only ${r.available} available.`, "partial");
+      } else {
+        render("Unexpected error.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
