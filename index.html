@@ -78,30 +78,35 @@
     }
 
     document.getElementById("checkBtn").addEventListener("click", () => {
-      const item = itemInput.value;
-      const qty  = qtyInput.value;
+      try {
+        const item = itemInput.value;
+        const qty  = qtyInput.value;
 
-      // 1) Validate
-      const v = window.Inventory.validateInput(item, qty);
-      if (!v.ok) {
-        render("⚠ " + v.error, "error");
-        return;
-      }
+        // 1) Validate
+        const v = window.Inventory.validateInput(item, qty);
+        if (!v.ok) {
+          render("⚠ " + v.error, "error");
+          return;
+        }
 
-      // 2) Core logic
-      const r = window.Inventory.checkStock(v.item, v.qty, window.Inventory.STOCK_TABLE);
+        // 2) Core logic
+        const r = window.Inventory.checkStock(v.item, v.qty, window.Inventory.STOCK_TABLE);
 
-      // 3) Render
-      if (r.status === "not-found") {
-        render(`⚠ Item "${v.item}" was not found.`, "error");
-      } else if (r.status === "out-of-stock") {
-        render(`✖ ${v.item} is Out of Stock.`, "empty");
-      } else if (r.status === "available") {
-        render(`✔ Available — ${r.remaining} remaining.`, "ok");
-      } else if (r.status === "partial") {
-        render(`◐ Partial — only ${r.available} available.`, "partial");
-      } else {
-        render("Unexpected error.", "error");
+        // 3) Render
+        if (r.status === "not-found") {
+          render(`⚠ Item "${v.item}" was not found.`, "error");
+        } else if (r.status === "out-of-stock") {
+          render(`✖ ${v.item} is Out of Stock.`, "empty");
+        } else if (r.status === "available") {
+          render(`✔ Available — ${r.remaining} remaining.`, "ok");
+        } else if (r.status === "partial") {
+          render(`◐ Partial — only ${r.available} available.`, "partial");
+        } else {
+          render("Unexpected error.", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        render("⚠ System unavailable — please reload the page.", "error");
       }
     });
   </script>

@@ -1,4 +1,8 @@
 (function runTests() {
+  if (!window.Inventory) {
+    console.error("Inventory library not loaded — tests cannot run.");
+    return;
+  }
   const { validateInput, checkStock, STOCK_TABLE } = window.Inventory;
 
   function run(item, qty) {
